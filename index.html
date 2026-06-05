@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>安田記念 2026 AI FULL ANALYSIS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap');
+        
+        :root {
+            --bg-deep: #030308;
+            --container-bg: #090915;
+            --card-bg: #111124;
+            --accent-purple: #c084fc;
+            --accent-gold: #fbbf24;
+            --accent-blue: #38bdf8;
+            --border-color: rgba(192, 132, 252, 0.2);
+        }
+
+        body { 
+            font-family: 'Noto Sans JP', sans-serif; 
+            background-color: var(--bg-deep); 
+            color: #ffffff; 
+            margin: 0; 
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        /* 画面の左右余白を極限まで削るためのコンテナ設定 */
+        .app-container {
+            width: 100vw;
+            max-width: 600px;
+            min-height: 100vh;
+            background-color: var(--container-bg);
+            position: relative;
+            box-shadow: 0 0 80px rgba(0,0,0,0.9);
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid rgba(255, 255, 255, 0.05);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* メインUI */
+        .main-header {
+            padding: 1.25rem 0.5rem 0.75rem;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+        }
+
+        .header-title-group h2 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            font-style: italic;
+        }
+
+        .header-title-group .year {
+            color: var(--accent-purple);
+            margin-left: 0.4rem;
+        }
+
+        /* セレクターパネル */
+        .config-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.4rem;
+            padding: 0 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .config-item {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.4rem 0.6rem;
+            position: relative;
+        }
+
+        .config-label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: var(--accent-purple);
+            margin-bottom: 0.15rem;
+            display: block;
+        }
+
+        /* セレクトボックス自体の視認性・高コントラスト化 */
+        select {
+            background: transparent;
+            width: 100%;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #ffffff;
+            border: none;
+            outline: none;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        select option {
+            background-color: #0f0f23 !important; 
+            color: #ffffff !important;
+            padding: 12px;
+            font-weight: 700;
+        }
+
+        /* レポートエリア */
+        .report-container {
+            margin: 0 0.5rem 0.75rem;
+            background: transparent;
+            border: 1.5px solid var(--accent-purple);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(192, 132, 252, 0.15);
+        }
+
+        .report-header {
+            background: rgba(192, 132, 252, 0.15);
+            padding: 0.6rem 0.75rem;
+            border-bottom: 1px solid rgba(192, 132, 252, 0.25);
+            font-size: 0.75rem;
+            font-weight: 900;
+            color: var(--accent-purple);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .report-content {
+            padding: 0.75rem;
+            background: linear-gradient(180deg, #111124 0%, #070712 100%);
+            min-height: 200px;
+        }
+
+        .report-card {
+            background: rgba(255,255,255,0.02);
+            border-radius: 6px;
+            padding: 0.65rem;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid var(--accent-purple);
+        }
+
+        .report-card.blue { border-left-color: var(--accent-blue); }
+        .report-card.yellow { border-left-color: var(--accent-gold); }
+
+        .card-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #c084fc;
+            margin-bottom: 0.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .card-text {
+            font-size: 0.78rem;
+            line-height: 1.5;
+            color: #e2e8f0;
+        }
+
+        /* フェーズ操作ボタン */
+        .phase-nav {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.3rem;
+            padding: 0 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .phase-btn {
+            background: #171730;
+            color: #94a3b8;
+            padding: 0.6rem 0;
+            font-size: 0.8rem;
+            font-weight: 900;
+            border-radius: 6px;
+            transition: all 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .phase-btn.active {
+            background: linear-gradient(135deg, var(--accent-purple) 0%, #a855f7 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(192, 132, 252, 0.4);
+            border-color: transparent;
+        }
+
+        /* シミュレーター */
+        .simulator-area {
+            margin: 0 0.5rem 0.75rem;
+            height: 380px;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: background-color 0.5s ease;
+        }
+
+        /* 馬場状態に応じた色調定義 */
+        .turf-firm { background-color: #166534; }
+        .turf-good { background-color: #14532d; }
+        .turf-yielding { background-color: #0f4022; }
+        .turf-soft { background-color: #062f17; }
+
+        .turf-pattern {
+            position: absolute;
+            inset: 0;
+            background-image: repeating-linear-gradient(90deg, transparent, transparent 35px, rgba(0,0,0,0.05) 35px, rgba(0,0,0,0.1) 70px);
+            pointer-events: none;
+        }
+
+        .goal-line {
+            position: absolute;
+            right: 12%;
+            top: 0;
+            bottom: 0;
+            width: 8px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.2), rgba(255,255,255,0.6));
+            border-right: 3px dashed #ffffff;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        /* ゲート線、ハロン棒風デザイン */
+        .start-gate-line {
+            position: absolute;
+            left: 5%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.3);
+            border-left: 1px dashed rgba(255, 255, 255, 0.5);
+            pointer-events: none;
+        }
+
+        .horse-unit {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 900;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: all 1.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform: translateY(-50%);
+            z-index: 10;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .horse-unit.selected {
+            transform: translateY(-50%) scale(1.6);
+            box-shadow: 0 0 15px #ffffff, 0 4px 8px rgba(0,0,0,0.6);
+            border: 2px solid #ffffff;
+            z-index: 30;
+        }
+
+        .footer-note {
+            margin: auto 0.5rem 0.75rem;
+            padding: 0.65rem;
+            background: rgba(255,255,255,0.02);
+            border-radius: 8px;
+            font-size: 0.68rem;
+            color: #64748b;
+            font-style: italic;
+            line-height: 1.4;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+
+        /* 枠色クラス */
+        .frame-1 { background-color: #ffffff; color: black; }
+        .frame-2 { background-color: #1f2937; color: white; }
+        .frame-3 { background-color: #ef4444; color: white; }
+        .frame-4 { background-color: #3b82f6; color: white; }
+        .frame-5 { background-color: #f59e0b; color: black; }
+        .frame-6 { background-color: #10b981; color: white; }
+        .frame-7 { background-color: #f97316; color: white; }
+        .frame-8 { background-color: #ec4899; color: black; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- メインコンテンツ -->
+        <div id="main-content" class="flex flex-col flex-grow">
+            
+            <header class="main-header">
+                <div class="header-logo">
+                    <div class="bg-purple-700 p-2.5 rounded shadow-lg shadow-purple-900/50">
+                        <i class="fas fa-horse text-white text-xl"></i>
+                    </div>
+                    <div class="header-title-group">
+                        <h2 class="uppercase tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-300">YasudaKinen<span class="year italic">2026</span></h2>
+                        <p class="text-[8px] font-black tracking-[0.3em] text-purple-400 opacity-95 uppercase">安田記念 AI SIMULATOR</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- セレクターセクション -->
+            <div class="config-grid">
+                <div class="config-item">
+                    <label class="config-label">出走予定馬 (東京芝1600m)</label>
+                    <select id="horse-selector">
+                        <option value="">分析対象を選択</option>
+                    </select>
+                </div>
+                <div class="config-item">
+                    <label class="config-label">馬場状態 (クッション値・含水率)</label>
+                    <select id="track-condition">
+                        <option value="firm">良 (Firm)</option>
+                        <option value="good">稍重 (Good)</option>
+                        <option value="yielding">重 (Yielding)</option>
+                        <option value="soft">不良 (Soft)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- レポートセクション -->
+            <section class="report-container">
+                <div class="report-header uppercase tracking-widest">
+                    <i class="fas fa-bolt text-[10px] text-yellow-400"></i> 安田記念 2026 特化解析レポート
+                </div>
+                <div id="report-view" class="report-content">
+                    <div class="py-12 text-center text-gray-500 italic text-xs space-y-2">
+                        <p class="font-bold text-gray-400">分析対象の競走馬を選択してください</p>
+                        <p class="text-[10px] text-purple-400/70">能力、舞台適性、総合評価をインタラクティブに展開します</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- フェーズボタン -->
+            <nav class="phase-nav">
+                <button class="phase-btn active" data-phase="gate">ゲート</button>
+                <button class="phase-btn" data-phase="start">スタート</button>
+                <button class="phase-btn" data-phase="corner">4角</button>
+                <button class="phase-btn" data-phase="goal">ゴール</button>
+            </nav>
+
+            <!-- シミュレーターエリア -->
+            <section id="simulator-area" class="simulator-area turf-surface turf-firm">
+                <div class="turf-pattern"></div>
+                <div class="start-gate-line"></div>
+                <div class="goal-line"></div>
+                <div id="race-track" class="relative w-full h-full p-4"></div>
+            </section>
+
+            <!-- 注釈 -->
+            <footer class="footer-note">
+                ※提供された各馬のポテンシャル、東京マイル適性、末脚実績に基づきAIが展開シミュレーション。オッズや馬体重、当日の含水率・クッション値、パドック気配は未反映の初期シミュレーションです。
+            </footer>
+
+        </div>
+    </div>
+
+    <script>
+        // 安田記念 (東京芝1600m) 17頭 確定データ
+        const raceData = [
+            { 
+                no: 1, name: "レーベンスティール", frame: 1, win: 8.5, style: "差し",
+                potential: "G2での安定感は極めて高く、毎日王冠勝ちや中山記念での上位実績から地力の高さは折り紙付き。ただ、主戦場は1800〜2000m寄りで、マイルCSでは見せ場が限定的でした。6歳に入り、上積みより完成度で勝負する段階にあります。",
+                aptitude: "東京コースとの相性は悪くなく、長い直線で末脚を繰り出せる点はプラスです。しかし、安田記念の高速1600mで真に必要とされるトップスピード持続力は、専門マイル実績の厚い強豪たちと比べると一枚下。本質的に1800m向きの印象が拭えません。",
+                eval: "能力は上位に位置付けられますが、距離のわずかなズレと6歳の年齢的な減点が重なります。勝ち切りまで望むのは厳しく、連下としての扱いが妥当。評価は高めながらも、絶対視まではできない位置づけです。"
+            },
+            { 
+                no: 2, name: "ロングラン", frame: 1, win: 120.0, style: "追込",
+                potential: "現在8歳を迎え、G1/G2の壁に苦しんでおり決定打に欠けています。近走もフェブラリーS大敗、マイラーズC凡走と、芝マイルにおける高次元の再現性が見られません。末脚一本のスタイルですが、G1水準のスピードには届き切っていない印象です。",
+                aptitude: "東京芝1600mにおける明確な好走実績が乏しく、左回り自体の走破実績も弱いです。高齢条件に加えて芝マイルへの裏付け不足が重なっており、今回の舞台適性はかなり低めと判断せざるを得ません。",
+                eval: "消去法に最も引っかかりやすいタイプです。能力面、舞台適性の双方において強力な買い材料を見出すことが難しく、今回は実質的に評価対象外に近い非常にシビアな位置づけとなります。"
+            },
+            { 
+                no: 3, name: "オフトレイル", frame: 2, win: 15.0, style: "差し",
+                potential: "5歳を迎え、近走はマイラーズC2着相当、マイルCS4着など高速マイル戦で鋭い末脚が通用しています。33秒台前半の上がりを安定して計測できる点は極めて大きく、差し馬としての資質は非常に高い水準にあります。",
+                aptitude: "1400mでのスピード実績が強い一方で1600mも十分に対応可能ですが、東京の長い直線でさらにもう一段の持続的な加速が要求されると、大箱よりは京都のような平坦コース向きの切れ味が主戦武器に見えます。中団後方から展開を待てば嵌る余地は十分にあります。",
+                eval: "能力そのものは確かで、展開頼みではあるもののG1/G2級の破壊力は備えています。今回、東京コースに替わることで、どこまで最後の末脚パフォーマンスを引き上げられるかが馬券的な鍵になります。"
+            },
+            { 
+                no: 4, name: "シックスペンス", frame: 2, win: 12.0, style: "好位",
+                potential: "5歳世代の中でも素質は極めて高く、G1/G2でもしっかりと通用する下地を持っています。ただし、直近はダートを挟むなどキャリアに一貫性を欠き、芝1600mでの鋭い決め手はまだ不安定です。ブリンカー着用の示唆もあり、集中力に課題を残します。",
+                aptitude: "東京コース自体の実績・相性は悪くなく、中距離寄りの脚質から1600mへ対応する機動力はあります。ただし、タフな安田記念で求められる「33秒台の鋭いキレ」を安定して再現するには、マイルに特化した裏付けがやや物足りない印象です。",
+                eval: "地力は上位グループに数えられますが、気性面の難しさとマイルへの距離適性の不確定要素が残ります。好走圏内には置けるものの、本命とするにはやや危うさが残る相手候補の1頭です。"
+            },
+            { 
+                no: 5, name: "サクラトゥジュール", frame: 3, win: 80.0, style: "追込",
+                potential: "現在9歳の超ベテランで、さすがに全盛期の能力ピークは過ぎている感があります。過去に東京新聞杯や金杯で好走した実績こそあれど、近走はダートへの矛先変更も含めて安定感を欠き、現在の強力G1級を相手にするには格の裏付けが不足しています。",
+                aptitude: "東京マイルの出走経験自体は豊富に持ち合わせていますが、現在の年齢と近走の失速内容を鑑みると、ここで好走を期待する再現性は低いです。強烈な末脚の質だけで大外から押し切るには、今回のメンバー構成では荷が重すぎます。",
+                eval: "過去のコース実績こそ評価できるものの、年齢条件による大幅な割引が避けられません。展開が向いた場合の穴馬としての魅力も薄く、基本的には買い目から除外する強い消極評価となります。"
+            },
+            { 
+                no: 6, name: "ステレンボッシュ", frame: 3, win: 4.2, style: "好位",
+                potential: "5歳牝馬で、G1級としての完成度は最上位。エプソムCやヴィクトリアマイルの内容を見ても、純粋なポテンシャルはこの混戦メンバーの中でも完全に上位に君臨します。牡馬が混じる今回も地力でねじ伏せられる器です。",
+                aptitude: "広い東京への舞台替わりは明確なプラス要因であり、直線の長いコースでその極上の末脚を存分に生かせます。1600m戦はベストよりも少し忙しくなる懸念はありますが、折り合いを欠くタイプではないため、中団で脚を溜めれば十分対応可能です。",
+                eval: "牝馬の中では最も安定した完成度とスケール感を持っています。若干の距離短縮への対応がポイントですが、ポテンシャルと東京適性のトータルバランスは文句なしの上位評価です。"
+            },
+            { 
+                no: 7, name: "スズハローム", frame: 4, win: 40.0, style: "差し",
+                potential: "6歳馬。オープン特別などでは安定して走れているものの、G1/G2の最高峰レベルでの裏付けが薄いです。洛陽S勝ちの内容は評価できる一方、安田記念のタフな流れで要求される、もう一段上のギヤと持続力はまだ見えていません。",
+                aptitude: "左回りの東京1600mという舞台設定は悪くないものの、本質的な主戦場は1400mの短距離寄りに傾いています。大箱向きの雄大なストライドはあるため、スローから展開が嵌れば一発の余地は残りますが、格上のG1では分が悪いです。",
+                eval: "コース適性と舞台の噛み合い自体は一定のものがありますが、G1級を相手に戦うには圧倒的に格の裏付けが不足しています。展開がハマっても、相手候補にギリギリ滑り込めるかどうかのボーダーラインです。"
+            },
+            { 
+                no: 8, name: "シャンパンカラー", frame: 4, win: 28.0, style: "先行",
+                potential: "6歳馬。かつてNHKマイルCを制したように、東京マイルでの破壊力・実績は確固たるものがあります。しかし、近走はG2/G3戦においても見せる走りに波が大きく、かつてのG1馬としての信頼感や安定感は戻り切っていません。",
+                aptitude: "東京芝1600mへの適性に関しては、実績が証明するように抜群の相性を誇ります。特に時計のかかるタフな馬場や渋った状態になれば、適性面からさらに評価を跳ね上げることが可能です。先行〜好位でリズム良く流れに乗れるかが鍵。",
+                eval: "コース特化の適性だけで評価を押し上げたい魅力的な1頭ですが、現在の年齢と近走のフタ桁着順など好不調の波を考えると、中位評価に留まります。当日雨などで馬場が渋れば、浮上の余地が一気に高まります。"
+            },
+            { 
+                no: 9, name: "ウォーターリヒト", frame: 5, win: 6.5, style: "差し",
+                potential: "5歳馬。東京新聞杯3着や、マイルCS3着に相当する優秀な走破内容から、G1/G2級に通用する一級品の差し脚を有していることは明白。直線の長いコースでこそ、彼の持つ33秒台の鬼脚が最大限に発揮されます。",
+                aptitude: "東京1600mの舞台は彼にとってまさにベスト。中団後方でじっくりと脚を溜め、最後の長い直線で一気に差し切る競馬が理想的であり、安田記念に要求される「末脚の絶対値」と完全に整合しています。ペースが流れるほど展開が味方します。",
+                eval: "今回の出走メンバーの中で、最も舞台設計と脚質の整合性が高いと言える大注目馬。高いポテンシャルと抜群のコース適性が完全に一致しており、総合評価は極めて高い最有力グループに位置します。"
+            },
+            { 
+                no: 10, name: "ルクソールカフェ", frame: 5, win: 150.0, style: "先行",
+                potential: "これまでのキャリアがほぼダート中心に組まれており、芝マイルの裏付けは皆無に近い状況です。G1実績自体はあるものの、求められる適性がダートと芝の高速マイルでは完全に別物であり、芝での客観的な能力比較は極めて困難です。",
+                aptitude: "東京芝1600mに対する適性を裏付ける判断材料がほぼ皆無であり、データ的に「消去条件」に最も当てはまります。芝の超高速マイル決戦で、急に対応できるだけのスピードの絶対値があるとは考えづらいです。",
+                eval: "今回のメンバー構成では、極めて厳しいシビアな評価となります。他馬との芝の能力比較以前に、マイルの芝適性を肯定する要素が極端に不足しているため、買い目からは外す方針が現実的です。"
+            },
+            { 
+                no: 11, name: "ワールズエンド", frame: 6, win: 25.0, style: "先行",
+                potential: "5歳馬で、前走の京王杯SCで見せた見事な勝利内容は極めて優秀です。スピードの持続性能は目を見張るものがあり、自分の形で前をキープしてしぶとく押し切る競馬ができれば、G2級以上の地力があることは証明済みです。",
+                aptitude: "しかしながら、1400mへの適性に強くシフトしている印象があり、1600mのタフなG1で同様の先行粘り込みを再現できるかは懸念材料です。直線が長く逃げ・先行に極めて厳しい東京マイルで、目標にされるリスクがあります。",
+                eval: "地力は申し分ありませんが、今回の条件適性からすると距離が若干ズレている印象。スローペースなどで展開的な利を得たとしても、G1のタフな流れで最後まで押し切り切れるかは半信半疑です。"
+            },
+            { 
+                no: 12, name: "シリウスコルト", frame: 6, win: 35.0, style: "先行",
+                potential: "5歳馬。これまで2000mなどの中距離戦を走ってきており、ここに来て距離をマイルに短縮してきたタイプです。東京新聞杯やダービー卿CTの内容自体は崩れておらず悪くありませんが、G1/G2で突き抜けるほどの決定打には欠けています。",
+                aptitude: "1600mの距離自体は守備範囲内ですが、本質的には中距離寄りの体力を活かしたいタイプ。東京の瞬発力勝負において、33秒台前半の切れ味が要求される展開になると、マイル特化型の一流瞬発力馬に対して切れ負けするリスクが高いです。",
+                eval: "中長距離で培ったタフさは魅力ですが、純粋な安田記念向きの「マイル瞬発力」の裏付けが薄い点が気になります。掲示板や着順をまとめての相手押さえまでが妥当な評価となります。"
+            },
+            { 
+                no: 13, name: "セイウンハーデス", frame: 7, win: 65.0, style: "先行",
+                potential: "現在7歳のベテランで、年齢面による瞬発力の減点は否めません。しかし、過去に大阪杯4着など、超一線級のG1の流れを経験している点は侮れません。ただし、本質はマイルというよりも1800〜2000mで力を発揮するスタミナ寄りです。",
+                aptitude: "東京コースへの出走自体は苦手ではなく、左回りにも十分に対応可能。しかしマイル適性への裏付けが非常に薄く、安田記念の持つ急激なトップスピードへの追走においては、マイルの流れについていけず忙しくなる危険があります。",
+                eval: "これまでの実績や地力そのものは評価できますが、7歳という年齢と不慣れな距離マイルの壁を同時に越えるのは酷。純粋なマイル適性勝負では分が悪く、評価は下げざるを得ません。"
+            },
+            { 
+                no: 14, name: "ガイアフォース", frame: 7, win: 3.5, style: "好位",
+                potential: "7歳ですが衰えは非常に限定的で、高いレベルを維持しています。富士S勝ちを筆頭に、マイルCS2着、安田記念2着など、東京マイルG1での実績・完成度はメンバー中で文字通り最上位。中団から33秒台前半の末脚を確実に繰り出せる地力があります。",
+                aptitude: "東京芝1600mに対する適性の高さは限界値クラス。極限の高速決着への対応力、3～4角の絶妙な立ち回り、直線での驚異的な二枚腰など、この安田記念の要求性能にすべての要素がハイレベルで噛み合っています。条件適性は今回のメンバーで最高峰です。",
+                eval: "唯一の減点材料は年齢ですが、それを完全に超越する圧倒的な東京マイル実績を有しています。純粋なコース適性とG1での実績、そして高い安定感の観点から、今回の中心・筆頭候補として評価すべき馬です。"
+            },
+            { 
+                no: 15, name: "ドラゴンブースト", frame: 7, win: 50.0, style: "差し",
+                potential: "期待の4歳世代で、今後の伸びしろは十分に見込める素材。しかしながら、まだ重賞やG1/G2級での一線級相手への実績が浅いのが現状。直近は1800mを中心とした臨戦過程であり、最上位陣との比較では実績面で一歩見劣りします。",
+                aptitude: "大箱の東京コース自体は広い走法にフィットしそうですが、いきなり安田記念の超タフなマイルの流れに飛び込んで即通用するほどのマイル適性の証明がありません。1600m戦への裏付けの厚さは、他の一流マイル馬に比べると物足りなさを感じます。",
+                eval: "4歳馬というフレッシュさは魅力的な要素ですが、G1を勝ち負けするための「格」の裏付け不足が最大の障壁。今回の相手関係では、ポテンシャルを認めつつも相手の押さえ評価までが現実的です。"
+            },
+            { 
+                no: 16, name: "パンジャタワー", frame: 8, win: 7.2, style: "差し",
+                potential: "4歳世代の実力馬で、NHKマイルCを制しているように東京芝1600mのG1実績は十分。最近は陣営コメントでスプリント寄りにシフトしている点が囁かれてはいるものの、元々のマイルでのスピード感と強烈な瞬発力は折り紙付きです。",
+                aptitude: "東京マイルでの卓越したパフォーマンス実績はすでに証明されており、適性面の整合性は極めて高いです。直線での激しい加速勝負でも瞬時に対応できる一瞬のキレ味を秘めており、外枠であっても、道中で折り合って運べれば末脚が弾けます。",
+                eval: "4歳馬のスピード勢力としては文句なく最上位クラスの1頭。実証済みのマイル適性とG1ウイナーの完成度は信頼に値し、今回の安田記念においても総合的に非常に高く評価すべき有力候補です。"
+            },
+            { 
+                no: 17, name: "トロヴァトーレ", frame: 8, win: 4.8, style: "好位",
+                potential: "5歳を迎え、充実期に入っています。東京新聞杯での快走や、前走のエプソムCで見せた秀逸な内容から地力は極めて優秀。近走は気難しい折り合い面も劇的に改善されており、自慢の瞬発力に加え、競馬の組み立てに高い自在性が出てきました。",
+                aptitude: "東京芝1600mとの適性相性は非常に良く、左回りでその強靭なストライドを最も輝かせるタイプ。道中中団から息を溜め、直線で33秒台の破壊的な切れ味を発揮する脚質は、安田記念の求める「極上の瞬発力」に完璧にフィットします。",
+                eval: "現在の能力、適性舞台、そして近走の充実ぶりのすべてが高い次元で整合しています。5歳という充実した年齢条件も合致しており、今回、総合評価で最も高い信頼度を寄せられる最有力馬の一角です。"
+            }
+        ];
+
+        // 期待度アルゴリズム（ガイアフォース、トロヴァトーレ、ウォーターリヒト、パンジャタワー、ステレンボッシュを重視）
+        const logicBonus = { 
+            "14": 45, // ガイアフォース (総合最上位級)
+            "17": 43, // トロヴァトーレ (期待度抜群)
+            "9":  41, // ウォーターリヒト (舞台相性ベスト)
+            "16": 39, // パンジャタワー (G1実績・完成度高)
+            "6":  37, // ステレンボッシュ (牝馬最上位・完成度高)
+            "1":  30, // レーベンスティール (能力高いが距離不安)
+            "4":  28, // シックスペンス (能力あるが不確定要素)
+            "3":  25, // オフトレイル (展開待ち差し)
+            "11": 20, // ワールズエンド (1400寄りで距離懸念)
+            "8":  18, // シャンパンカラー (東京巧者も不調)
+            "12": 15, // シリウスコルト (スタミナ型で切れ不足)
+            "15": 12, // ドラゴンブースト (4歳も実績不足)
+            "7":  10, // スズハローム (格下)
+            "13": 8,  // セイウンハーデス (年齢と距離壁)
+            "5":  5,  // サクラトゥジュール (高齢・衰え)
+            "2":  2,  // ロングラン (8歳、適性外)
+            "10": 1   // ルクソールカフェ (ダート中心)
+        };
+        let activeHorses = [];
+
+        // 初期セットアップ
+        function initApp() {
+            const sel = document.getElementById('horse-selector');
+            const track = document.getElementById('race-track');
+            track.innerHTML = '';
+            
+            raceData.forEach(h => {
+                const opt = document.createElement('option');
+                opt.value = h.no; 
+                opt.textContent = `${String(h.no).padStart(2, '0')}. ${h.name} (★${h.style})`;
+                sel.appendChild(opt);
+
+                const el = document.createElement('div');
+                el.className = `horse-unit frame-${h.frame}`;
+                el.id = `h-${h.no}`;
+                el.innerHTML = h.no;
+                el.onclick = () => { 
+                    sel.value = h.no; 
+                    selectHorse(h.no); 
+                };
+                track.appendChild(el);
+                activeHorses.push({ el, ...h });
+            });
+            updatePositions('gate');
+        }
+
+        // 馬選択時の詳細描画
+        function selectHorse(no) {
+            const h = activeHorses.find(x => x.no == no);
+            if (!h) return;
+            activeHorses.forEach(x => x.el.classList.remove('selected'));
+            h.el.classList.add('selected');
+
+            document.getElementById('report-view').innerHTML = `
+                <div class="animate-in fade-in slide-in-from-bottom-2 duration-500">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <span class="w-8 h-8 flex items-center justify-center rounded-full frame-${h.frame} text-xs font-black shadow-md border border-white/20">${h.no}</span>
+                        <div>
+                            <h4 class="text-md font-black text-white leading-none">${h.name}</h4>
+                            <span class="text-[9px] font-bold text-gray-400">想定単勝オッズ: ${h.win.toFixed(1)}倍 / 脚質: ${h.style}</span>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="report-card">
+                            <div class="card-label">
+                                <i class="fas fa-heartbeat text-red-400"></i> 馬の能力
+                            </div>
+                            <div class="card-text">${h.potential}</div>
+                        </div>
+                        <div class="report-card blue">
+                            <div class="card-label">
+                                <i class="fas fa-road text-sky-400"></i> 東京芝1600m 舞台適性
+                            </div>
+                            <div class="card-text">${h.aptitude}</div>
+                        </div>
+                        <div class="report-card yellow">
+                            <div class="card-label">
+                                <i class="fas fa-chart-line text-amber-400"></i> 総合評価
+                            </div>
+                            <div class="card-text font-semibold text-amber-100">${h.eval}</div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        // コース内の位置調整
+        function updatePositions(phase) {
+            const rowH = 100 / 18; // 17頭を等間隔に配置するため
+            activeHorses.forEach(h => {
+                const scoreRank = Object.keys(logicBonus).sort((a,b) => logicBonus[b] - logicBonus[a]).indexOf(h.no.toString());
+                let x = 5; // 初期ゲート位置
+
+                if (phase === 'start') {
+                    // スタート直後のポジション (逃げ・先行が前に行く)
+                    if (h.style === '先行') {
+                        x = 15 + (Math.random() * 5);
+                    } else if (h.style === '好位') {
+                        x = 11 + (Math.random() * 4);
+                    } else if (h.style === '差し') {
+                        x = 8 + (Math.random() * 4);
+                    } else { // 追込
+                        x = 5 + (Math.random() * 4);
+                    }
+                } 
+                else if (phase === 'corner') {
+                    // 4角（勝負どころ）の位置取り
+                    if (h.style === '先行') {
+                        x = 45 + (Math.random() * 5);
+                    } else if (h.style === '好位') {
+                        // ガイアフォース、ステレンボッシュ、トロヴァトーレなど優秀な好位勢は好位置をキープ
+                        x = 40 + (Math.random() * 5);
+                    } else if (h.style === '差し') {
+                        // ウォーターリヒト、パンジャタワーなど中団から脚をためる
+                        x = 32 + (Math.random() * 6);
+                    } else { // 追込、及び低評価馬
+                        x = 22 + (Math.random() * 8);
+                    }
+                } 
+                else if (phase === 'goal') {
+                    // ゴール！期待度（評価の高さ）に応じた抜群の末脚を再現
+                    // 期待度の高い馬（14, 17, 9, 16, 6）が急襲して上位へ
+                    x = 55 + (17 - scoreRank) * 1.9 + (Math.random() * 4);
+                    // 100%超えを防ぐ
+                    if (x > 93) x = 93;
+                }
+                
+                h.el.style.top = `${h.no * rowH}%`;
+                h.el.style.left = `${x}%`;
+            });
+            
+            // ボタンのクローズアップ切り替え
+            document.querySelectorAll('.phase-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.phase === phase);
+            });
+        }
+
+        window.onload = function() {
+            initApp();
+        };
+
+        // イベントバインド
+        document.getElementById('horse-selector').onchange = (e) => {
+            if (e.target.value) {
+                selectHorse(e.target.value);
+            }
+        };
+
+        document.getElementById('track-condition').onchange = (e) => {
+            const simArea = document.getElementById('simulator-area');
+            simArea.classList.remove('turf-firm', 'turf-good', 'turf-yielding', 'turf-soft');
+            simArea.classList.add(`turf-${e.target.value}`);
+        };
+
+        document.querySelectorAll('.phase-btn').forEach(btn => {
+            btn.onclick = () => updatePositions(btn.dataset.phase);
+        });
+    </script>
+</body>
+</html>
